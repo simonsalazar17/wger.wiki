@@ -90,7 +90,7 @@ wger/tasks.py, or how authorization boundaries are enforced in wger/manager/api/
 ### Fit: Strong. 
 Because wger manages private health, weight, and workout logs, it provides direct examples of misuse and abuse modeling. A major threat is Insecure Direct Object References (IDOR) and cross-tenant privilege escalation, where an attacker attempts to view, mutate, or link another user's workout data. This misuse case is explicitly defended in RoutinePermission in wger/manager/api/permissions.py via OWNER_ONLY_ACTIONS, and is verified by dedicated automated security tests such as test_create_with_foreign_slot_entry_is_forbidden in wger/manager/tests/test_api_ownership_checks.py
 
-##Strongest Outcomes:
+## Strongest Outcomes:
 1. Outcome 4: Produce a Conceptual Domain Model with UML Class Diagram, Associations, Roles, Multiplicities
 Why it fits: The core workout tracking subsystem has a rich, multi-level hierarchy that mirrors classic Larman-style domain modeling textbooks.
 Codebase Evidence:
@@ -107,7 +107,7 @@ In-process synchronous messaging: Django signals in wger/trophies/signals.py use
 Asynchronous inter-process messaging: Background message brokers and workers configured via Celery in wger/celery_configuration.py and executed in wger/tasks.py.
 Tier decoupling: REST APIs in wger/urls.py, application logic in modular apps, and container topology defined in extras/docker/production/docker-compose.yml.
 
-##Weakest Outcomes
+# Weakest Outcomes
 
 1. Outcome 14: Exhibit a Basic Working Knowledge of GUI Development Using an IDE
 Why it's a bad fit: wger is a web application, not a desktop application. It has no graphical user interface built with visual, drag-and-drop IDE form designers (such as JavaFX Scene Builder, NetBeans Swing Designer, or Visual Studio WPF/WinForms Designer).
