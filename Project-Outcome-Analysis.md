@@ -90,3 +90,32 @@ wger/tasks.py, or how authorization boundaries are enforced in wger/manager/api/
 ### Fit: Strong. 
 Because wger manages private health, weight, and workout logs, it provides direct examples of misuse and abuse modeling. A major threat is Insecure Direct Object References (IDOR) and cross-tenant privilege escalation, where an attacker attempts to view, mutate, or link another user's workout data. This misuse case is explicitly defended in RoutinePermission in wger/manager/api/permissions.py via OWNER_ONLY_ACTIONS, and is verified by dedicated automated security tests such as test_create_with_foreign_slot_entry_is_forbidden in wger/manager/tests/test_api_ownership_checks.py
 
+##Strongest Outcomes:
+1. Outcome 4: Produce a Conceptual Domain Model with UML Class Diagram, Associations, Roles, Multiplicities
+Why it fits: The core workout tracking subsystem has a rich, multi-level hierarchy that mirrors classic Larman-style domain modeling textbooks.
+Codebase Evidence:
+wger/manager/models/routine.py: Routine model acting as an aggregate root owned by a Django User.
+wger/manager/models/day.py: Day has an explicit ForeignKey('Routine', related_name='days', on_delete=models.CASCADE), creating a 
+1 to 1..∗
+1 to 1..∗ composition.
+wger/manager/models/slot.py and slot_entry.py: SlotEntry links each slot to Exercise with explicit ordering, multiplicities, and configuration constraints.
+
+2. Outcome 7: Describe and Evaluate Logical Architectures & Message Passing
+Why it fits: Many student projects are simple monolithic apps with no real message passing. wger demonstrates a true distributed multi-tier architecture with both in-process synchronous event dispatching and cross-process asynchronous message passing.
+Codebase Evidence:
+In-process synchronous messaging: Django signals in wger/trophies/signals.py use @receiver(post_save, sender=WorkoutLog) to notify the trophy service whenever a workout is saved.
+Asynchronous inter-process messaging: Background message brokers and workers configured via Celery in wger/celery_configuration.py and executed in wger/tasks.py.
+Tier decoupling: REST APIs in wger/urls.py, application logic in modular apps, and container topology defined in extras/docker/production/docker-compose.yml.
+
+##Weakest Outcomes
+
+1. Outcome 14: Exhibit a Basic Working Knowledge of GUI Development Using an IDE
+Why it's a bad fit: wger is a web application, not a desktop application. It has no graphical user interface built with visual, drag-and-drop IDE form designers (such as JavaFX Scene Builder, NetBeans Swing Designer, or Visual Studio WPF/WinForms Designer).
+Codebase Evidence:
+Presentation is rendered via Django HTML templates in wger/core/templates/ and JavaScript packages configured via package.json.
+
+2. Outcome 11: Use UML State Diagrams to Analyze and Model States
+Why it's a weak fit: wger is a CRUD- and event-log-driven system, not a finite-state machine (FSM). Models record historical events (WorkoutLog, WeightEntry) rather than stateful entities with complex transitions, guards, and transition actions.
+Codebase Evidence:
+Neither Routine nor WorkoutSession has a status lifecycle machine or uses libraries like django-fsm. They simply store raw timestamps, foreign keys, or booleans (is_public).
+
