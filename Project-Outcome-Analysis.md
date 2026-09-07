@@ -107,7 +107,7 @@ In-process synchronous messaging: Django signals in wger/trophies/signals.py use
 Asynchronous inter-process messaging: Background message brokers and workers configured via Celery in wger/celery_configuration.py and executed in wger/tasks.py.
 Tier decoupling: REST APIs in wger/urls.py, application logic in modular apps, and container topology defined in extras/docker/production/docker-compose.yml.
 
-# Weakest Outcomes
+## Weakest Outcomes
 
 1. Outcome 14: Exhibit a Basic Working Knowledge of GUI Development Using an IDE
 Why it's a bad fit: wger is a web application, not a desktop application. It has no graphical user interface built with visual, drag-and-drop IDE form designers (such as JavaFX Scene Builder, NetBeans Swing Designer, or Visual Studio WPF/WinForms Designer).
