@@ -1,0 +1,255 @@
+# Build Notes
+
+## Overview
+
+For this project, I built and ran wger locally from my own fork of the source repository. I used wger's official Docker development environment with SQLite. The Docker development environment is configured to use the source code from my local wger repository rather than a prebuilt production version of the application.
+
+## Prerequisites
+
+The following tools were installed before starting the build:
+
+* Git
+* Docker Desktop
+* Docker Compose
+* Web browser
+* Code editor
+
+Docker Desktop provides the Docker environment used to run the application's dependencies locally.
+
+## Repository Setup
+
+I already had my fork of the wger repository cloned locally:
+
+```text
+CSCI 360/
+├── wger/
+└── docker/
+```
+
+The `wger` directory contains my fork and is the repository where I will make my changes throughout the semester.
+
+I cloned wger's separate Docker repository alongside my wger repository:
+
+```bash
+git clone https://github.com/wger-project/docker.git
+```
+
+I used the `dev` environment because it is the development configuration that uses SQLite:
+
+```bash
+cd docker/dev
+```
+
+I then created the environment configuration file:
+
+```bash
+cp .env.example .env
+```
+
+## Configuring the Development Environment
+
+The Docker development environment needs to know the location of the wger source code. I configured `WGER_CODEPATH` inside `.env` to point to my local wger repository:
+
+```text
+WGER_CODEPATH=/Users/simonsalazarmarin/Desktop/CSCI 360/wger
+```
+
+This allows the Docker development environment to run and watch the source code from my own local clone.
+
+## Starting the Docker Environment
+
+With Docker Desktop running, I started the development environment from `docker/dev`:
+
+```bash
+docker compose up --watch
+```
+
+Docker downloaded the required images, built the wger development image, and started the required containers.
+
+I verified that the containers were running with:
+
+```bash
+docker compose ps
+```
+
+The development environment included the `web` container for wger and the `cache` container running Redis.
+
+## Entering the Development Container
+
+In a second terminal, I navigated to the Docker development directory:
+
+```bash
+cd "/Users/simonsalazarmarin/Desktop/CSCI 360/docker/dev"
+```
+
+I then entered the running wger web container:
+
+```bash
+docker compose exec web /bin/bash
+```
+
+This opened a shell inside the development environment:
+
+```text
+wger@<container-id>:~/src$
+```
+
+## Bootstrapping wger
+
+Inside the container, I initialized the application with:
+
+```bash
+wger bootstrap
+```
+
+The bootstrap process initializes the application and its database and installs/builds the required frontend dependencies.
+
+### Problem Encountered During Bootstrap
+
+My first attempt to run `wger bootstrap` failed during the Django database migrations with the following error:
+
+```text
+ImportError: cannot import name 'validate_timezone'
+from 'wger.core.models.profile'
+```
+
+The migration:
+
+```text
+wger/core/migrations/0029_userprofile_timezone.py
+```
+
+expected a `validate_timezone` function that was not present in my local version of:
+
+```text
+wger/core/models/profile.py
+```
+
+After checking my Git repository, I determined that my fork was behind the current upstream wger repository.
+
+My repository was configured with:
+
+```text
+origin   -> my GitHub fork
+upstream -> official wger repository
+```
+
+I downloaded the latest upstream changes:
+
+```bash
+git fetch upstream
+```
+
+Then merged the current upstream `master` branch into my local `master` branch:
+
+```bash
+git merge upstream/master
+```
+
+I also synchronized any changes from my GitHub fork when necessary:
+
+```bash
+git fetch origin
+git merge origin/master
+```
+
+After confirming the working tree was clean, I pushed the synchronized branch back to my fork:
+
+```bash
+git push origin master
+```
+
+Because Docker was running with `--watch`, it detected the source changes and automatically rebuilt the wger development image.
+
+The rebuild completed successfully, and I verified that both containers were running:
+
+```bash
+docker compose ps
+```
+
+I then entered the rebuilt container again:
+
+```bash
+docker compose exec web /bin/bash
+```
+
+and reran:
+
+```bash
+wger bootstrap
+```
+
+This time the bootstrap completed successfully.
+
+During the frontend build, Dart Sass displayed multiple deprecation warnings related to Bootstrap's Sass code. These were warnings rather than build errors and did not prevent wger from building successfully.
+
+## Loading Exercise Data
+
+After successfully bootstrapping the application, I populated the local installation with exercise data:
+
+```bash
+python3 manage.py sync-exercises
+```
+
+This provides exercise information that can be used when creating workouts in the local application.
+
+## Running wger
+
+Inside the web container, I started Django's development server with:
+
+```bash
+python3 manage.py runserver 0.0.0.0:8000
+```
+
+The locally built application was then accessible in a web browser at:
+
+```text
+http://localhost:8000
+```
+
+The development login credentials are:
+
+```text
+Username: admin
+Password: adminadmin
+```
+
+I successfully accessed the locally running wger application through my browser.
+
+## Starting the Application Again
+
+To run the application again after stopping it, first make sure Docker Desktop is running.
+
+From the Docker development directory:
+
+```bash
+cd "/Users/simonsalazarmarin/Desktop/CSCI 360/docker/dev"
+docker compose up --watch
+```
+
+Leave this terminal running.
+
+In a second terminal:
+
+```bash
+cd "/Users/simonsalazarmarin/Desktop/CSCI 360/docker/dev"
+docker compose exec web /bin/bash
+```
+
+Then start the Django development server:
+
+```bash
+python3 manage.py runserver 0.0.0.0:8000
+```
+
+The application can then be accessed at:
+
+```text
+http://localhost:8000
+```
+
+The bootstrap and exercise synchronization commands do not need to be repeated every time unless the development environment or database needs to be recreated.
+
+## Build Result
+
+wger was successfully built from the source code in my fork and is running locally using the project's Docker development environment. The application is functional and can be used to perform normal user actions such as creating and managing workout routines.
