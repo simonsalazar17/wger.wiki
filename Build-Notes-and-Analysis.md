@@ -253,3 +253,33 @@ The bootstrap and exercise synchronization commands do not need to be repeated e
 ## Build Result
 
 wger was successfully built from the source code in my fork and is running locally using the project's Docker development environment. The application is functional and can be used to perform normal user actions such as creating and managing workout routines.
+
+# Analysis and Design
+
+For my wger project, analysis would focus on understanding how the existing fitness application works before deciding how I would change it. For example, if I wanted to improve the workout-planning functionality, I would investigate how wger currently represents workout routines, exercises, sets, and repetitions, and trace what happens when a user creates or edits a workout. This would involve examining the relevant Django models, views or API endpoints, and frontend components and determining how information moves between them. The goal of the analysis would be to understand the current behavior, constraints, and relationships in the existing system without yet deciding how I am going to modify it.
+
+Design would begin once I understand that existing behavior and have identified what needs to change. Using the same workout-planning example, I might decide that a new feature should be implemented by extending an existing workout model rather than creating a separate model, determine what new fields or relationships are necessary, decide which API endpoints or user-interface components need to change, and determine how the feature should fit into wger's existing architecture. In other words, my analysis would answer questions such as "How does wger currently create and store a workout?", while my design would answer "How should I modify that existing structure to implement the new behavior without disrupting the rest of the application?"
+
+# Initial Domain Model
+
+<p align="center">
+   <img width="900" height="450" alt="image" src="https://github.com/user-attachments/assets/f970fe8d-dd80-4d9a-837c-4c06b1edcc7a" />
+</p>
+
+# The Representational Gap
+
+| Domain concept | Where it lives in the code | How close is the match? |
+|---|---|---|
+| Training Plan | `Routine` in `routine.py`; `RoutineSerializer` in `serializers.py`; `RoutineViewSet` in `views.py` | **Very close.** `Routine` directly represents a user-owned, named, date-bounded workout plan. It also supports templates and public plans, which still fit naturally with the real-world idea of a reusable training plan. |
+| Exercise Prescription | `Slot` in `slot.py`; `SlotEntry` in `slot_entry.py`; `SetsConfig`, `RepetitionsConfig`, `WeightConfig`, `RestConfig`, and `RiRConfig`; nested structures in `serializers.py` | **Poor to moderate.** The domain concept is simple: an exercise planned for a workout with targets such as sets, repetitions, weight, rest, and RIR. In the code, that idea is split across `SlotEntry`, its parent `Slot`, and several configuration classes. This representational gap makes the system harder to understand because developers and API clients must combine several objects to reconstruct one planned exercise prescription. |
+| Exercise Performance | `WorkoutLog` in `log.py`; `WorkoutLogSerializer` in `serializers.py`; `WorkoutLogViewSet` in `views.py` | **Close, but not exact.** `WorkoutLog` represents the actual performance of an exercise and stores values such as repetitions, weight, rest, RIR, and target values. However, the real-world concept of one performed set is not represented as a separate domain object; instead, that information is bundled into `WorkoutLog`. This keeps the implementation compact, but it can make the boundary between a performed exercise and an individual performed set less explicit. |
+
+# Iteration in a live project
+
+wger’s current development most resembles the Construction phase, with some Transition activity. The system has a mature architecture, established Django applications, extensive tests, API serializers, migrations, mobile synchronization, and multiple previous releases, so it is clearly beyond Inception and the initial architectural risk-solving of Elaboration. Recent commits continue adding and refining functionality, such as timezone-aware workout sessions, measurement synchronization, OAuth2, API improvements, password hashing, and progression behavior. However, it also has Transition characteristics because release 2.7 includes breaking-change documentation, migration instructions, compatibility handling for older mobile clients, and deployment guidance. The project is therefore best described as iterative Construction while continuously preparing and supporting real users in Transition. Evidence includes CHANGELOG.md, SECURITY.md, and the release history on [GitHub](https://github.com/wger-project/wger/releases).
+
+A single iteration appears to begin with an enhancement, bug report, dependency update, or release task from the issue tracker, then proceed through a focused code change, tests, migrations or API compatibility work where necessary, and finally merge into the main branch or release branch. The recent history shows tightly scoped commits such as “Mark labels further fields as explicitly nullable,” “Cache the generated OpenAPI schema,” and “Stamp body weight entries with the unit they were written in,” mixed with translation updates, dependency upgrades, and pull-request merges. A larger iteration groups many such changes into a release: version 2.7 combines new health-data synchronization, revamped measurements, calculated categories, OAuth2, timezone handling, workout-session changes, bug fixes, and upgrade instructions. The public issue tracker shows the continuing input stream: open requests range from double-progression behavior and per-set notes to PowerSync reliability and new exercise filters. Thus, an iteration is not a single fixed-length cycle; it is a sequence of issue or maintenance changes validated by tests and review, followed by periodic release packaging and deployment support.
+
+
+
+
