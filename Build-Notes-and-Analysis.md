@@ -8,11 +8,9 @@ For this project, I built and ran wger locally from my own fork of the source re
 
 The following tools were installed before starting the build:
 
-* Git
-* Docker Desktop
-* Docker Compose
-* Web browser
-* Code editor
+* Git v2.50.1
+* Docker Desktop v29.7.2
+* Docker Compose v5.5.1
 
 Docker Desktop provides the Docker environment used to run the application's dependencies locally.
 
@@ -182,16 +180,6 @@ wger bootstrap
 This time the bootstrap completed successfully.
 
 During the frontend build, Dart Sass displayed multiple deprecation warnings related to Bootstrap's Sass code. These were warnings rather than build errors and did not prevent wger from building successfully.
-
-## Loading Exercise Data
-
-After successfully bootstrapping the application, I populated the local installation with exercise data:
-
-```bash
-python3 manage.py sync-exercises
-```
-
-This provides exercise information that can be used when creating workouts in the local application.
 
 ## Running wger
 
