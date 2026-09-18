@@ -147,3 +147,12 @@
 # Use Case Diagram
 
 <img width="1000" height="700" alt="image" src="https://github.com/user-attachments/assets/be13ca2f-79a4-4e27-95c0-863acc1af707" />
+
+# AI Use Log
+
+- Tool used: OpenAI Codex
+- Used AI to examine the wger repository and identify evidence for the FURPS+ requirements.
+- Used AI to help identify the project’s actors and draft three brief and fully dressed use cases.
+- Used AI to generate the PlantUML use-case diagram.
+- I corroborated and double-checked the AI’s responses against the project’s source code, tests, configuration files, and documentation.
+- I reviewed and revised the final responses before including them in the assignment.
