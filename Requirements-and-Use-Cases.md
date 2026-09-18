@@ -156,3 +156,7 @@
 - Used AI to generate the PlantUML use-case diagram.
 - I corroborated and double-checked the AI’s responses against the project’s source code, tests, configuration files, and documentation.
 - I reviewed and revised the final responses before including them in the assignment.
+
+
+
+
