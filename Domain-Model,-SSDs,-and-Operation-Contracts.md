@@ -316,3 +316,13 @@ sequenceDiagram
 - `BodyWeightMeasurement.dateTime` was set to `measurementDate`.
 - `BodyWeightMeasurement.recordedUnit` was set to `Person.preferredWeightUnit`.
 - An association was formed between the `BodyWeightMeasurement` and the official body-weight `MeasurementCategory`.
+
+## AI Use Log
+
+- **Tool used:** OpenAI Codex
+- Used AI to identify and classify noun phrases from the fully dressed use cases.
+- Used AI to refine the domain model and add missing conceptual classes.
+- Used AI to draft three Mermaid system sequence diagrams.
+- Used AI to draft three operation contracts with preconditions and postconditions.
+- I corroborated and double-checked the responses against the wger source code and assignment requirements.
+- I reviewed and revised the final material before including it in the assignment.
