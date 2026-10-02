@@ -94,6 +94,8 @@ fetch_ingredient_image_task.delay(self.pk)
 
 ```
 
+This is an architectural concern because the problem crosses layer boundaries (Ingredient → tasks → sync → Ingredient). A domain model should ideally focus on business behavior, but here the Ingredient model directly triggers Celery infrastructure. That increases coupling, creates a dependency cycle, and makes the system harder to test and change independently.
+
 # GRASP in wger
 
 ## 1. Information Expert Applied Well
