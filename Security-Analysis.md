@@ -311,6 +311,16 @@ retrieved_image = requests.get(
 
 This validation belongs in the nutrition sync integration layer, immediately before the outbound request. That component knows the configured upstream address and can reject an untrusted destination before making a network request.
 
+### What changed: 
+Before downloading an image, the worker now checks that its URL uses the same scheme, hostname, and port as the configured wger instance. It also turns off automatic redirects. If the URL doesn’t pass the check, the worker skips the download.
+
+### Why: 
+The image URL comes from an upstream response. If that response contained a URL pointing somewhere unexpected, the worker could make a request to an internal or otherwise unintended service. Checking the URL before the request reduces that risk.
+
+### How it works: 
+_is_trusted_wger_image_url() compares the image URL’s origin with the configured instance URL. Only a match is passed to requests.get(); untrusted URLs are logged and skipped. This protects that specific image-fetch path, but it doesn’t validate every URL the project may fetch.
+
+
 ### Threat and Boundary Addressed
 
 This defends against **SSRF through an upstream-supplied ingredient image URL**, identified at **boundary crossing #8** in `docs/trust-boundary-diagram.md`.
