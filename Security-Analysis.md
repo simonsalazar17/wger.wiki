@@ -320,6 +320,7 @@ The image URL comes from an upstream response. If that response contained a URL 
 ### How it works: 
 _is_trusted_wger_image_url() compares the image URL’s origin with the configured instance URL. Only a match is passed to requests.get(); untrusted URLs are logged and skipped. This protects that specific image-fetch path, but it doesn’t validate every URL the project may fetch.
 
+Suppose a gym runs wger on a server that can also reach its private admin dashboard at http://admin.internal. An attacker compromises the upstream wger server that supplies ingredient data and changes one image link to point to that dashboard. Before our fix, the wger sync worker could follow that link and make a request from inside the gym’s network. The attacker might learn whether the dashboard is reachable or cause it to receive an unintended request. Our change rejects the link because it doesn’t point to the configured wger instance.
 
 ### Threat and Boundary Addressed
 
