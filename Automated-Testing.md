@@ -15,6 +15,12 @@ The latest full run attempted 2,261 tests: 36 were skipped and one errored becau
 
 I added tests for three previously uncovered components. Each test group covers normal behavior, a boundary, and an error or failure path.
 
+**AllowRegisterUser**: controls who can register through the API, so mistakes affect access and security.
+
+**setup_periodic_tasks**: schedules exercise synchronization and caching jobs, which keep important app data current.
+
+The USDA import command brings nutrition data into the database and handles external files and malformed records.
+
 ```mermaid
 flowchart TD
     P["AllowRegisterUser"] --> P1["Registration allowed"]
@@ -29,6 +35,11 @@ flowchart TD
     U --> U2["Empty archive"]
     U --> U3["Malformed or incomplete records"]
 ```
+
+
+- **`AllowRegisterUser`** — registration allowed, denied, anonymous, and missing-profile behavior.
+- **`setup_periodic_tasks`** — all jobs enabled, all disabled, and scheduler registration failure.
+- **USDA import command** — valid archive, empty archive, and malformed or incomplete records.
 
 The tests are in `wger/core/tests/test_api_permission_characterization.py`, `wger/exercises/tests/test_task_characterization.py`, and `wger/nutrition/tests/test_import_usda_products.py`. They describe observed behavior; no production code changed for this part.
 
